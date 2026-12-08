@@ -24,10 +24,10 @@ logstash-encoder = "9.0"
 org-json = "20260814"
 
 # Nav
-nav-common = "4.2026.11.29_12.57-7f1daee548c3"
-amt-lib = "1.2026.11.29_20.52-bab14dbbef39"
-token-support = "7.1.0"
-mock-oauth2-server = "7.0.2"
+nav-common = "4.2026.12.02_07.46-685e4d5ddb15"
+amt-lib = "1.2026.12.02_09.25-fe7ce420f712"
+token-support = "7.1.2"
+mock-oauth2-server = "8.0.0"
 poao-tilgang = "4.2026.11.01_13.44-d689025f9ad9"
 
 # Diverse
