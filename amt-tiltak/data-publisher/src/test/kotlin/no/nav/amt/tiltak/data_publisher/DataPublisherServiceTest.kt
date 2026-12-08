@@ -104,7 +104,6 @@ class DataPublisherServiceTest :
 private fun createTopicProperties(): KafkaTopicProperties =
 	KafkaTopicProperties(
 		amtTiltakTopic = "",
-		sisteTiltaksgjennomforingerTopic = "",
 		deltakerTopic = "",
 		amtArrangorTopic = "",
 		amtEndringsmeldingTopic = "",

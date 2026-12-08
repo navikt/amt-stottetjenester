@@ -4,8 +4,8 @@ import no.nav.amt.tiltak.core.domain.tiltak.Gjennomforing
 
 object GjennomforingStatusConverter {
 
-	private val avsluttendeStatuser = listOf(GjennomforingMessage.Status.AVLYST, GjennomforingMessage.Status.AVSLUTTET, GjennomforingMessage.Status.AVBRUTT).map { it.name }
-	private val gjennomforesStatuser = listOf(GjennomforingMessage.Status.GJENNOMFORES.name)
+	private val avsluttendeStatuser = setOf("AVLYST", "AVSLUTTET", "AVBRUTT")
+	private val gjennomforesStatuser = setOf("GJENNOMFORES")
 
 	fun convert (status: String) : Gjennomforing.Status {
 		return when (status) {
