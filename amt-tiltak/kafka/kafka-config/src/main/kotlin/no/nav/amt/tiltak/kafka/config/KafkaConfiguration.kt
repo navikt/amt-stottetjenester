@@ -4,7 +4,6 @@ import net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateLockProvider
 import no.nav.amt.tiltak.core.kafka.AmtArrangorIngestor
 import no.nav.amt.tiltak.core.kafka.AnsattIngestor
 import no.nav.amt.tiltak.core.kafka.ArenaAclIngestor
-import no.nav.amt.tiltak.core.kafka.GjennomforingIngestor
 import no.nav.amt.tiltak.core.kafka.NavAnsattIngestor
 import no.nav.common.kafka.consumer.KafkaConsumerClient
 import no.nav.common.kafka.consumer.feilhandtering.KafkaConsumerRecordProcessor
@@ -25,7 +24,6 @@ class KafkaConfiguration(
     private val kafkaProperties: KafkaProperties,
     private val jdbcTemplate: JdbcTemplate,
     arenaAclIngestor: ArenaAclIngestor,
-    gjennomforingIngestor: GjennomforingIngestor,
     arrangorIngestor: AmtArrangorIngestor,
     ansattIngestor: AnsattIngestor,
     navAnsattIngestor: NavAnsattIngestor,
@@ -42,16 +40,6 @@ class KafkaConfiguration(
                 stringDeserializer(),
                 stringDeserializer(),
                 Consumer { arenaAclIngestor.ingestKafkaRecord(it.value()) },
-            ),
-        KafkaConsumerClientBuilder
-            .TopicConfig<String, String>()
-            .withLogging()
-            .withStoreOnFailure(consumerRepository)
-            .withConsumerConfig(
-                kafkaTopicProperties.sisteTiltaksgjennomforingerTopic,
-                stringDeserializer(),
-                stringDeserializer(),
-                Consumer { gjennomforingIngestor.ingestKafkaRecord(it.key(), it.value()) },
             ),
         KafkaConsumerClientBuilder
             .TopicConfig<String, String>()

@@ -5,7 +5,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 @ConfigurationProperties(prefix = "app.env")
 data class KafkaTopicProperties(
 	val amtTiltakTopic: String,
-	val sisteTiltaksgjennomforingerTopic: String,
 	val deltakerTopic: String,
 	val amtNavBrukerPersonaliaTopic: String,
 	val amtNavAnsattPersonaliaTopic: String,

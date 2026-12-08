@@ -20,7 +20,6 @@ dependencies {
     implementation(project(":amt-tiltak:kafka:kafka-config"))
     implementation(project(":amt-tiltak:kafka:kafka-producer"))
     implementation(project(":amt-tiltak:kafka:arena-acl-ingestor"))
-    implementation(project(":amt-tiltak:kafka:gjennomforing-ingestor"))
     implementation(project(":amt-tiltak:kafka:arrangor-ingestor"))
     implementation(project(":amt-tiltak:kafka:ansatt-ingestor"))
     implementation(project(":amt-tiltak:kafka:nav-bruker-ingestor"))
