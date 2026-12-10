@@ -143,25 +143,11 @@ management:
         include:
           - prometheus
           - health
+
   prometheus:
     metrics:
       export:
         enabled: true
-
-app:
-  env:
-    sisteOppfolgingsperiodeTopic: ${SISTE_OPPFOLGINGSPERIODE_TOPIC}
-    sisteTilordnetVeilederTopic: ${SISTE_TILORDNET_VEILEDER_TOPIC}
-    aktorV2Topic: ${AKTOR_V2_TOPIC}
-    skjermedePersonerTopic: ${SKJERMEDE_PERSONER_STATUS_TOPIC}
-    leesahTopic: ${LEESAH_TOPIC}
-    deltakerV2Topic: ${DELTAKER_V2_TOPIC}
-    oppfolgingsperiodeTopic: ${OPPFOLGINGSPERIODE_TOPIC}
-    innsatsgruppeTopic: ${INNSATSGRUPPE_TOPIC}
-    amtNavBrukerTopic: ${AMT_NAV_BRUKER_TOPIC}
-    amtNavEnhetTopic: ${AMT_NAV_ENHET_TOPIC}
-    amtArrangorAnsattPersonaliaTopic: ${AMT_ARRANGOR_ANSATT_PERSONALIA_TOPIC}
-    amtNavAnsattPersonaliaTopic: ${AMT_NAV_ANSATT_PERSONALIA_TOPIC}
 
 kafka:
   enabled: true
