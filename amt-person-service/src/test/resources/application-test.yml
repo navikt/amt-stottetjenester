@@ -9,7 +9,6 @@ SISTE_TILORDNET_VEILEDER_TOPIC: test-siste-tilordnet-veileder-topic
 AKTOR_V2_TOPIC: test-aktor-v2-topic
 SKJERMEDE_PERSONER_STATUS_TOPIC: test-skjermede-personer-topic
 LEESAH_TOPIC: test-leesah-topic
-DELTAKER_V2_TOPIC: test-deltaker-v2-topic
 OPPFOLGINGSPERIODE_TOPIC: test-oppfolgingsperiode-topic
 INNSATSGRUPPE_TOPIC: test-innsatsgruppe-topic
 AMT_NAV_BRUKER_TOPIC: test-amt-nav-bruker-topic

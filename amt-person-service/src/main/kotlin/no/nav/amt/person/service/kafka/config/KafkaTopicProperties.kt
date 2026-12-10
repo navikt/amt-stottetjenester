@@ -15,8 +15,6 @@ data class KafkaTopicProperties(
     val skjermedePersonerTopic: String,
     @Value($$"${LEESAH_TOPIC}")
     val leesahTopic: String,
-    @Value($$"${DELTAKER_V2_TOPIC}")
-    val deltakerV2Topic: String,
     @Value($$"${OPPFOLGINGSPERIODE_TOPIC}")
     val oppfolgingsperiodeTopic: String,
     @Value($$"${INNSATSGRUPPE_TOPIC}")
