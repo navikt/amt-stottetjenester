@@ -3,3 +3,16 @@ spring:
     hikari:
       maximum-pool-size: 3
       minimum-idle: 0
+
+SISTE_OPPFOLGINGSPERIODE_TOPIC: test-siste-oppfolgingsperiode-topic
+SISTE_TILORDNET_VEILEDER_TOPIC: test-siste-tilordnet-veileder-topic
+AKTOR_V2_TOPIC: test-aktor-v2-topic
+SKJERMEDE_PERSONER_STATUS_TOPIC: test-skjermede-personer-topic
+LEESAH_TOPIC: test-leesah-topic
+DELTAKER_V2_TOPIC: test-deltaker-v2-topic
+OPPFOLGINGSPERIODE_TOPIC: test-oppfolgingsperiode-topic
+INNSATSGRUPPE_TOPIC: test-innsatsgruppe-topic
+AMT_NAV_BRUKER_TOPIC: test-amt-nav-bruker-topic
+AMT_NAV_ENHET_TOPIC: test-amt-nav-enhet-topic
+AMT_ARRANGOR_ANSATT_PERSONALIA_TOPIC: test-amt-arrangor-ansatt-personalia-topic
+AMT_NAV_ANSATT_PERSONALIA_TOPIC: test-amt-nav-ansatt-personalia-topic
