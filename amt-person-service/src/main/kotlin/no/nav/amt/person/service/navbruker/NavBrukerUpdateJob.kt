@@ -11,7 +11,8 @@ class NavBrukerUpdateJob(
     private val navBrukerRepository: NavBrukerRepository,
     private val navBrukerService: NavBrukerService,
 ) {
-    @Scheduled(cron = "@hourly")
+    // Kjøres syv minutter over hver time fra 03:07 til 23:07 norsk tid.
+    @Scheduled(cron = "0 7 3-23 * * *", zone = "Europe/Oslo")
     @SchedulerLock(name = "navBrukerUpdater", lockAtMostFor = "60m")
     fun update() {
         JobRunner.run("oppdater_nav_brukere") { oppdaterBrukere() }
