@@ -1,4 +1,4 @@
-package no.nav.amt.person.service.kafka.consumer.dto
+package no.nav.amt.person.service.kafka.consumer.payload
 
 import no.nav.amt.lib.models.person.Oppfolgingsperiode
 import no.nav.amt.person.service.utils.toSystemZoneLocalDateTime

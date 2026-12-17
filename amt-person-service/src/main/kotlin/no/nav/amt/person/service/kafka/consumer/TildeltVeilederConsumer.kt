@@ -1,7 +1,7 @@
 package no.nav.amt.person.service.kafka.consumer
 
 import no.nav.amt.person.service.clients.pdl.PdlClient
-import no.nav.amt.person.service.kafka.consumer.dto.SisteTildeltVeilederPayload
+import no.nav.amt.person.service.kafka.consumer.payload.SisteTildeltVeilederPayload
 import no.nav.amt.person.service.navansatt.NavAnsattService
 import no.nav.amt.person.service.navbruker.NavBrukerRepository
 import no.nav.amt.person.service.navbruker.NavBrukerService

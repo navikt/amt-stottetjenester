@@ -146,8 +146,6 @@ spec:
       value: amt.nav-ansatt-personalia-v1
     - name: AMT_NAV_ENHET_TOPIC
       value: amt.nav-enhet-v1
-    - name: OPPFOLGINGSPERIODE_TOPIC
-      value: pto.oppfolgingsperiode-v1
     - name: INNSATSGRUPPE_TOPIC
       value: pto.siste-14a-vedtak-v1
 
