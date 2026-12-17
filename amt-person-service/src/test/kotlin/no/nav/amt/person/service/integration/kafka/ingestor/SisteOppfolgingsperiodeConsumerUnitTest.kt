@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import no.nav.amt.lib.models.person.Oppfolgingsperiode
 import no.nav.amt.person.service.data.TestData
 import no.nav.amt.person.service.data.kafka.KafkaMessageCreator
 import no.nav.amt.person.service.kafka.consumer.SisteOppfolgingsperiodeConsumer
@@ -13,7 +14,6 @@ import no.nav.amt.person.service.kafka.consumer.dto.KontorPayload
 import no.nav.amt.person.service.navbruker.NavBrukerDbo
 import no.nav.amt.person.service.navbruker.NavBrukerRepository
 import no.nav.amt.person.service.navbruker.NavBrukerService
-import no.nav.amt.person.service.navbruker.Oppfolgingsperiode
 import no.nav.amt.person.service.navenhet.NavEnhetService
 import no.nav.amt.person.service.utils.toSystemZoneLocalDateTime
 import org.junit.jupiter.api.BeforeEach
