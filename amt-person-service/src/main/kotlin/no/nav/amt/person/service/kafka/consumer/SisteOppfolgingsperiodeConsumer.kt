@@ -35,8 +35,9 @@ class SisteOppfolgingsperiodeConsumer(
         } ?: navBruker.navEnhet
 
         navBrukerService.oppdaterOppfolgingsperiodeOgInnsatsgruppe(
-            navBruker = navBruker.copy(navEnhet = navEnhet),
+            navBruker = navBruker,
             oppfolgingsperiode = sisteOppfolgingsperiodePayload.toOppfolgingsperiode(),
+            nyNavEnhet = navEnhet,
         )
     }
 }
