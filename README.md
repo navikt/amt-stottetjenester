@@ -76,7 +76,7 @@ Spring Boot-moduler.
 
 ## Test og deploy
 
-Pull requests kjører tester for alle sju applikasjonene. CodeQL analyserer Kotlin- og Java-koden.
+Pull requests kjører tester for alle sju applikasjonene.
 
 For `amt-tiltak` og `amt-arena-acl` kjører PR-kontrollen først de vanlige testene og deretter Kafka-røykprøvene
 i appens testjobb.
