@@ -3,8 +3,8 @@ package no.nav.amt.person.service.data.kafka
 import no.nav.amt.person.service.data.TestData
 import no.nav.amt.person.service.data.kafka.message.TildeltVeilederMsg
 import no.nav.amt.person.service.kafka.consumer.OpplysningsType
-import no.nav.amt.person.service.kafka.consumer.dto.KontorPayload
-import no.nav.amt.person.service.kafka.consumer.dto.SisteOppfolgingsperiodePayload
+import no.nav.amt.person.service.kafka.consumer.payload.KontorPayload
+import no.nav.amt.person.service.kafka.consumer.payload.SisteOppfolgingsperiodePayload
 import no.nav.person.pdl.leesah.Endringstype
 import no.nav.person.pdl.leesah.Personhendelse
 import no.nav.person.pdl.leesah.adressebeskyttelse.Adressebeskyttelse

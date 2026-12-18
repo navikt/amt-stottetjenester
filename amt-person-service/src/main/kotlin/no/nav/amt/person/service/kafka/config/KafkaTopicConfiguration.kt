@@ -4,7 +4,6 @@ import io.micrometer.core.instrument.MeterRegistry
 import no.nav.amt.person.service.kafka.consumer.AktorV2Consumer
 import no.nav.amt.person.service.kafka.consumer.InnsatsgruppeConsumer
 import no.nav.amt.person.service.kafka.consumer.LeesahConsumer
-import no.nav.amt.person.service.kafka.consumer.OppfolgingsperiodeConsumer
 import no.nav.amt.person.service.kafka.consumer.SisteOppfolgingsperiodeConsumer
 import no.nav.amt.person.service.kafka.consumer.SkjermetPersonConsumer
 import no.nav.amt.person.service.kafka.consumer.TildeltVeilederConsumer
@@ -35,7 +34,6 @@ class KafkaTopicConfiguration(
     private val aktorV2Consumer: AktorV2Consumer,
     private val skjermetPersonConsumer: SkjermetPersonConsumer,
     private val leesahConsumer: LeesahConsumer,
-    private val oppfolgingsperiodeConsumer: OppfolgingsperiodeConsumer,
     private val innsatsgruppeConsumer: InnsatsgruppeConsumer,
 ) {
     @Bean
@@ -67,17 +65,6 @@ class KafkaTopicConfiguration(
                 Deserializers.stringDeserializer(),
                 Deserializers.stringDeserializer(),
                 Consumer { tildeltVeilederConsumer.ingest(it.value()) },
-            ),
-        KafkaConsumerClientBuilder
-            .TopicConfig<String, String>()
-            .withLogging()
-            .withMetrics(meterRegistry)
-            .withStoreOnFailure(consumerRepository)
-            .withConsumerConfig(
-                kafkaTopicProperties.oppfolgingsperiodeTopic,
-                Deserializers.stringDeserializer(),
-                Deserializers.stringDeserializer(),
-                Consumer { oppfolgingsperiodeConsumer.ingest(it.value()) },
             ),
         KafkaConsumerClientBuilder
             .TopicConfig<String, String>()

@@ -10,7 +10,7 @@ import no.nav.amt.person.service.data.TestData
 import no.nav.amt.person.service.data.kafka.KafkaMessageCreator
 import no.nav.amt.person.service.integration.IntegrationTestBase
 import no.nav.amt.person.service.kafka.consumer.SisteOppfolgingsperiodeConsumer
-import no.nav.amt.person.service.kafka.consumer.dto.KontorPayload
+import no.nav.amt.person.service.kafka.consumer.payload.KontorPayload
 import no.nav.amt.person.service.navbruker.NavBrukerRepository
 import org.junit.jupiter.api.Test
 

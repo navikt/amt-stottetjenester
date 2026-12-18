@@ -1,6 +1,6 @@
 package no.nav.amt.person.service.kafka.consumer
 
-import no.nav.amt.person.service.kafka.consumer.dto.SisteOppfolgingsperiodePayload
+import no.nav.amt.person.service.kafka.consumer.payload.SisteOppfolgingsperiodePayload
 import no.nav.amt.person.service.navbruker.NavBrukerRepository
 import no.nav.amt.person.service.navbruker.NavBrukerService
 import no.nav.amt.person.service.navenhet.NavEnhetService

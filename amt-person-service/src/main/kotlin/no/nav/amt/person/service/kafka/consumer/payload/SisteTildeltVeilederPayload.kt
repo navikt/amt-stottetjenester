@@ -1,4 +1,4 @@
-package no.nav.amt.person.service.kafka.consumer.dto
+package no.nav.amt.person.service.kafka.consumer.payload
 
 import java.time.ZonedDateTime
 
