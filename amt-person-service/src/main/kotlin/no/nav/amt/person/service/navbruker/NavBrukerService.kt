@@ -12,6 +12,7 @@ import no.nav.amt.person.service.clients.veilarbvedtaksstotte.Veilarbvedtaksstot
 import no.nav.amt.person.service.kafka.producer.KafkaProducerService
 import no.nav.amt.person.service.navansatt.NavAnsattDbo
 import no.nav.amt.person.service.navansatt.NavAnsattService
+import no.nav.amt.person.service.navenhet.NavEnhetDbo
 import no.nav.amt.person.service.navenhet.NavEnhetService
 import no.nav.amt.person.service.person.PersonService
 import no.nav.amt.person.service.person.PersonUpdateEvent
@@ -139,18 +140,20 @@ class NavBrukerService(
     fun oppdaterOppfolgingsperiodeOgInnsatsgruppe(
         navBruker: NavBrukerDbo,
         oppfolgingsperiode: Oppfolgingsperiode,
+        nyNavEnhet: NavEnhetDbo? = navBruker.navEnhet,
     ) {
         val oppfolgingsperioder = navBruker.oppfolgingsperioder
             .filterNot { it.id == oppfolgingsperiode.id }
             .plus(oppfolgingsperiode)
 
-        if (oppfolgingsperioder.toSet() != navBruker.oppfolgingsperioder.toSet()) {
+        if (oppfolgingsperioder.toSet() != navBruker.oppfolgingsperioder.toSet() || nyNavEnhet?.id != navBruker.navEnhet?.id) {
             val oppdatertInnsatsgruppe = veilarbvedtaksstotteClient.hentInnsatsgruppe(navBruker.person.personident)
 
             upsert(
                 navBruker.copy(
                     oppfolgingsperioder = oppfolgingsperioder,
                     innsatsgruppe = oppdatertInnsatsgruppe,
+                    navEnhet = nyNavEnhet,
                 ),
             )
         }

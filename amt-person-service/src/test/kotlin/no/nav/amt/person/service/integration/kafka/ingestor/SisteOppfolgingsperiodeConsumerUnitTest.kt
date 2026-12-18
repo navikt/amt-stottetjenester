@@ -79,6 +79,7 @@ class SisteOppfolgingsperiodeConsumerUnitTest(
                     startdato = msg.startTidspunkt.toSystemZoneLocalDateTime(),
                     sluttdato = sluttTidspunkt.toSystemZoneLocalDateTime(),
                 ),
+                nyNavEnhet = navEnhet,
             )
         }
     }
@@ -98,12 +99,14 @@ class SisteOppfolgingsperiodeConsumerUnitTest(
 
         sisteOppfolgingsperiodeConsumer.ingest(objectMapper.writeValueAsString(msg))
 
-        val brukerSlot = slot<NavBrukerDbo>()
         val periodeSlot = slot<Oppfolgingsperiode>()
         verify(exactly = 1) {
-            navBrukerService.oppdaterOppfolgingsperiodeOgInnsatsgruppe(capture(brukerSlot), capture(periodeSlot))
+            navBrukerService.oppdaterOppfolgingsperiodeOgInnsatsgruppe(
+                navBruker = navBruker,
+                oppfolgingsperiode = capture(periodeSlot),
+                nyNavEnhet = nyttNavEnhet,
+            )
         }
-        brukerSlot.captured shouldBe navBruker.copy(navEnhet = nyttNavEnhet)
         periodeSlot.captured.id shouldBe msg.oppfolgingsperiodeUuid
         periodeSlot.captured.sluttdato shouldBe null
     }

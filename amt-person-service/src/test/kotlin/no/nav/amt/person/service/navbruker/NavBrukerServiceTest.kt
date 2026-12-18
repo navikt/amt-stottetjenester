@@ -519,14 +519,59 @@ class NavBrukerServiceTest {
         }
 
         @Test
-        fun `har samme oppfolgingsperiode, ingen endring - oppdaterer ikke`() {
+        fun `har samme oppfolgingsperiode, endret nav enhet - oppdaterer og publiserer en gang`() {
+            val oppfolgingsperiode = brukerInTest.oppfolgingsperioder.first()
+            val navEnhet = TestData.lagNavEnhet()
+
+            sut.oppdaterOppfolgingsperiodeOgInnsatsgruppe(
+                navBruker = brukerInTest,
+                oppfolgingsperiode = oppfolgingsperiode,
+                nyNavEnhet = navEnhet,
+            )
+
+            verify(exactly = 1) {
+                navBrukerRepository.upsert(
+                    match {
+                        it.navEnhet == navEnhet &&
+                            it.oppfolgingsperioder == listOf(oppfolgingsperiode)
+                    },
+                )
+                veilarbvedtaksstotteClient.hentInnsatsgruppe(brukerInTest.person.personident)
+                kafkaProducerService.publiserNavBruker(any())
+            }
+        }
+
+        @Test
+        fun `har ny oppfolgingsperiode og endret innsatsgruppe - oppdaterer`() {
+            val brukerUtenInnsatsgruppe = brukerInTest.copy(innsatsgruppe = null)
+            val oppfolgingsperiode = TestData.lagOppfolgingsperiode()
+
+            sut.oppdaterOppfolgingsperiodeOgInnsatsgruppe(brukerUtenInnsatsgruppe, oppfolgingsperiode)
+
+            verify(exactly = 1) {
+                navBrukerRepository.upsert(
+                    match {
+                        it.oppfolgingsperioder.size == 2 &&
+                            oppfolgingsperiode in it.oppfolgingsperioder &&
+                            it.innsatsgruppe == Innsatsgruppe.STANDARD_INNSATS &&
+                            it.navEnhet == brukerInTest.navEnhet
+                    },
+                )
+                veilarbvedtaksstotteClient.hentInnsatsgruppe(brukerInTest.person.personident)
+                kafkaProducerService.publiserNavBruker(any())
+            }
+        }
+
+        @Test
+        fun `ingen endringer i oppfolgingsperiode, innsatsgruppe eller nav enhet - oppdaterer ikke`() {
             val oppfolgingsperiode = brukerInTest.oppfolgingsperioder.first()
 
             sut.oppdaterOppfolgingsperiodeOgInnsatsgruppe(brukerInTest, oppfolgingsperiode)
 
             verify(exactly = 0) {
+                veilarbvedtaksstotteClient.hentInnsatsgruppe(brukerInTest.person.personident)
                 navBrukerRepository.upsert(any())
-                veilarbvedtaksstotteClient.hentInnsatsgruppe(any())
+                kafkaProducerService.publiserNavBruker(any())
             }
         }
     }
