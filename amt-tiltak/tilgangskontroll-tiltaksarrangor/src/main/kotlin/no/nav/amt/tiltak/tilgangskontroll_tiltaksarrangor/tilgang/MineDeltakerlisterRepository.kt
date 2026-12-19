@@ -42,13 +42,12 @@ class MineDeltakerlisterRepository(
 		id: UUID,
 		arrangorAnsattId: UUID,
 		gjennomforingId: UUID,
-		gyldigFra: ZonedDateTime,
 		gyldigTil: ZonedDateTime,
 	) {
 		val sql =
 			"""
 			INSERT INTO arrangor_ansatt_gjennomforing_tilgang(id, ansatt_id, gjennomforing_id, gyldig_fra, gyldig_til)
-				VALUES(:id, :ansattId, :gjennomforingId, :gyldigFra, :gyldigTil)
+				VALUES(:id, :ansattId, :gjennomforingId, current_timestamp, :gyldigTil)
 			""".trimIndent()
 
 		val parameters =
@@ -56,7 +55,6 @@ class MineDeltakerlisterRepository(
 				"id" to id,
 				"ansattId" to arrangorAnsattId,
 				"gjennomforingId" to gjennomforingId,
-				"gyldigFra" to gyldigFra.toOffsetDateTime(),
 				"gyldigTil" to gyldigTil.toOffsetDateTime(),
 			)
 
@@ -87,7 +85,7 @@ class MineDeltakerlisterRepository(
 		val sql =
 			"""
 			SELECT * FROM arrangor_ansatt_gjennomforing_tilgang
-				WHERE ansatt_id = :ansattId AND gyldig_fra < current_timestamp AND gyldig_til > current_timestamp
+				WHERE ansatt_id = :ansattId AND gyldig_fra <= current_timestamp AND gyldig_til > current_timestamp
 			""".trimIndent()
 
 		val parameters = sqlParameters("ansattId" to ansattId)
@@ -101,7 +99,7 @@ class MineDeltakerlisterRepository(
 			"""
 			select ansatt_id, count(gjennomforing_id) as gjennomforinger
 			from arrangor_ansatt_gjennomforing_tilgang
-			WHERE gyldig_fra < current_timestamp
+			WHERE gyldig_fra <= current_timestamp
 			  AND gyldig_til > current_timestamp
 			group by ansatt_id
 			order by gjennomforinger desc
