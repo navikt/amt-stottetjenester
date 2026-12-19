@@ -62,7 +62,7 @@ class ArrangorVeilederRepository(
 				gyldig_til,
 				er_medveileder
 			)
-			VALUES(:id, :ansattId, :deltakerId, :gyldigFra, :gyldigTil, :erMedveileder)
+			VALUES(:id, :ansattId, :deltakerId, current_timestamp, :gyldigTil, :erMedveileder)
 			""".trimIndent()
 
 		val parameters =
@@ -70,7 +70,6 @@ class ArrangorVeilederRepository(
 				"id" to UUID.randomUUID(),
 				"ansattId" to opprettVeilederDbo.ansattId,
 				"deltakerId" to deltakerId,
-				"gyldigFra" to opprettVeilederDbo.gyldigFra.toOffsetDateTime(),
 				"gyldigTil" to opprettVeilederDbo.gyldigTil.toOffsetDateTime(),
 				"erMedveileder" to opprettVeilederDbo.erMedveileder,
 			)
@@ -131,7 +130,7 @@ class ArrangorVeilederRepository(
 		val sql =
 			"""
 			SELECT * FROM arrangor_veileder
-			WHERE ansatt_id = :ansattId AND gyldig_fra < current_timestamp AND gyldig_til > current_timestamp
+			WHERE ansatt_id = :ansattId AND gyldig_fra <= current_timestamp AND gyldig_til > current_timestamp
 			""".trimIndent()
 
 		val parameters = sqlParameters("ansattId" to ansattId)
@@ -143,7 +142,7 @@ class ArrangorVeilederRepository(
 		val sql =
 			"""
 			SELECT * FROM arrangor_veileder
-			WHERE deltaker_id = :deltakerId AND gyldig_fra < current_timestamp AND gyldig_til > current_timestamp
+			WHERE deltaker_id = :deltakerId AND gyldig_fra <= current_timestamp AND gyldig_til > current_timestamp
 			""".trimIndent()
 
 		val parameters = sqlParameters("deltakerId" to deltakerId)

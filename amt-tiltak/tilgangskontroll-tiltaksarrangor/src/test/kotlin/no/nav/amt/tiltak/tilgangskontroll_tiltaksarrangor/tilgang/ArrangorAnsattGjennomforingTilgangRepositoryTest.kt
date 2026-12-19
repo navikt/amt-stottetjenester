@@ -22,6 +22,8 @@ import no.nav.amt.tiltak.test.database.data.TestData.TILTAK_1
 import no.nav.amt.tiltak.test.database.data.TestDataRepository
 import org.slf4j.LoggerFactory
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import org.springframework.jdbc.datasource.DataSourceTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.ZonedDateTime
 import java.util.*
 
@@ -54,18 +56,34 @@ class ArrangorAnsattGjennomforingTilgangRepositoryTest : FunSpec({
 
 		val tilgangId = UUID.randomUUID()
 
-		val gyldigFra = ZonedDateTime.now()
 		val gyldigTil = ZonedDateTime.now().plusHours(1)
 
-		repository.leggTil(tilgangId, ARRANGOR_ANSATT_1.id, GJENNOMFORING_1.id, gyldigFra, gyldigTil)
+		repository.leggTil(tilgangId, ARRANGOR_ANSATT_1.id, GJENNOMFORING_1.id, gyldigTil)
 
 		val tilgang = repository.get(tilgangId)
 
 		tilgang.id shouldBe tilgangId
 		tilgang.gjennomforingId shouldBe GJENNOMFORING_1.id
-		tilgang.gyldigFra shouldBeEqualTo gyldigFra
 		tilgang.gyldigTil shouldBeEqualTo gyldigTil
 		tilgang.ansattId shouldBe ARRANGOR_ANSATT_1.id
+	}
+
+	test("ny tilgang er aktiv og kan fjernes i samme transaksjon") {
+		testRepository.insertArrangor(ARRANGOR_1)
+		testRepository.insertArrangorAnsatt(ARRANGOR_ANSATT_1)
+		testRepository.insertTiltak(TILTAK_1)
+		testRepository.insertGjennomforing(GJENNOMFORING_1)
+		val tilgangId = UUID.randomUUID()
+		val transactionTemplate = TransactionTemplate(DataSourceTransactionManager(dataSource))
+
+		transactionTemplate.executeWithoutResult {
+			repository.leggTil(tilgangId, ARRANGOR_ANSATT_1.id, GJENNOMFORING_1.id, ZonedDateTime.parse("3000-01-01T00:00Z"))
+
+			repository.hent(ARRANGOR_ANSATT_1.id).map { it.id } shouldBe listOf(tilgangId)
+			repository.hentAntallPerAnsatt()[ARRANGOR_ANSATT_1.id] shouldBe 1
+			repository.fjern(ARRANGOR_ANSATT_1.id, GJENNOMFORING_1.id)
+			repository.hent(ARRANGOR_ANSATT_1.id) shouldBe emptyList()
+		}
 	}
 
 	test("hentAktiveGjennomforingTilgangerForAnsatt - skal returnere tilganger som ikke er stoppet") {

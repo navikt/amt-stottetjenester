@@ -16,6 +16,8 @@ import no.nav.amt.tiltak.test.database.data.TestDataRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import org.springframework.jdbc.datasource.DataSourceTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.ZonedDateTime
 import java.util.UUID
 
@@ -33,6 +35,23 @@ class ArrangorVeilederRepositoryTest {
 		testDataRepository = TestDataRepository(NamedParameterJdbcTemplate(dataSource))
 
 		DbTestDataUtils.cleanAndInitDatabaseWithTestData(dataSource)
+	}
+
+	@Test
+	fun `ny veileder er aktiv i samme transaksjon`() {
+		val transactionTemplate = TransactionTemplate(DataSourceTransactionManager(dataSource))
+		val veileder = OpprettVeilederDbo(
+			ansattId = ARRANGOR_ANSATT_1.id,
+			erMedveileder = false,
+			gyldigTil = ZonedDateTime.parse("3000-01-01T00:00Z"),
+		)
+
+		transactionTemplate.executeWithoutResult {
+			repository.lagreVeileder(DELTAKER_1.id, veileder)
+
+			repository.getDeltakereForVeileder(veileder.ansattId) shouldHaveSize 1
+			repository.getAktiveForDeltaker(DELTAKER_1.id) shouldHaveSize 1
+		}
 	}
 
 	@Test

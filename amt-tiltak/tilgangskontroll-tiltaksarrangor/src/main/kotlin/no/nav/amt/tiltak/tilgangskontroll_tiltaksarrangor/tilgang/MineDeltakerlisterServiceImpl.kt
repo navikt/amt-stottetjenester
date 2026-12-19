@@ -40,7 +40,6 @@ class MineDeltakerlisterServiceImpl(
 			id = id,
 			arrangorAnsattId = arrangorAnsattId,
 			gjennomforingId = gjennomforingId,
-			gyldigFra = ZonedDateTime.now(),
 			gyldigTil = defaultGyldigTil,
 		)
 	}
