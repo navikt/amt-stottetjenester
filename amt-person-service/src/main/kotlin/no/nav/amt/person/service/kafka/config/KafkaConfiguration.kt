@@ -11,7 +11,7 @@ import no.nav.common.kafka.consumer.feilhandtering.util.KafkaConsumerRecordProce
 import no.nav.common.kafka.consumer.util.KafkaConsumerClientBuilder
 import no.nav.common.kafka.producer.feilhandtering.KafkaProducerRecordProcessor
 import no.nav.common.kafka.producer.feilhandtering.KafkaProducerRecordStorage
-import no.nav.common.kafka.producer.feilhandtering.publisher.BatchedKafkaProducerRecordPublisher
+import no.nav.common.kafka.producer.feilhandtering.publisher.QueuedKafkaProducerRecordPublisher
 import no.nav.common.kafka.producer.feilhandtering.util.KafkaProducerRecordProcessorBuilder
 import no.nav.common.kafka.producer.util.KafkaProducerClientBuilder
 import no.nav.common.kafka.spring.PostgresJdbcTemplateConsumerRepository
@@ -83,7 +83,7 @@ class KafkaConfiguration {
             KafkaProducerRecordProcessorBuilder
                 .builder()
                 .withProducerRepository(producerRepository)
-                .withRecordPublisher(BatchedKafkaProducerRecordPublisher(producer))
+                .withRecordPublisher(QueuedKafkaProducerRecordPublisher(producer))
                 .withLeaderElectionClient(kafkaProducerLeaderElectionClient)
                 .withTopicWhitelist(
                     listOf(
