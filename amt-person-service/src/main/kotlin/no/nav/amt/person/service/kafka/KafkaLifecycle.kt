@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component
 
 @Component
 @ConditionalOnProperty("kafka.enabled", havingValue = "true", matchIfMissing = true)
-class KafkaConsumerLifecycle(
+class KafkaLifecycle(
     private val client: KafkaConsumerClient,
     private val consumerRecordProcessor: KafkaConsumerRecordProcessor,
     private val producerRecordProcessor: KafkaProducerRecordProcessor,
@@ -45,7 +45,9 @@ class KafkaConsumerLifecycle(
                 consumerRecordProcessor::close,
                 producerRecordProcessor::closeAndAwait,
             )
+
             var failure: IllegalStateException? = null
+
             for (stopAction in stopActions) {
                 try {
                     stopAction()
