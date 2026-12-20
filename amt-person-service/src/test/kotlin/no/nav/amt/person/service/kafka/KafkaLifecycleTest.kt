@@ -17,6 +17,7 @@ import no.nav.common.kafka.producer.KafkaProducerClient
 import no.nav.common.kafka.producer.feilhandtering.KafkaProducerRecordProcessor
 import no.nav.common.kafka.producer.feilhandtering.util.KafkaProducerRecordProcessorBuilder
 import no.nav.common.kafka.producer.util.KafkaProducerClientBuilder
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.support.RootBeanDefinition
 import org.springframework.context.annotation.AnnotationConfigApplicationContext
@@ -198,6 +199,38 @@ class KafkaLifecycleTest {
 
                 // Assert
                 thrown shouldBe failure
+                verify(exactly = 1) { producer.close() }
+            }
+        }
+    }
+
+    @Test
+    fun `beholder oppstartsfeilen når lukking av produsenten også feiler`() {
+        // Arrange
+        val startupFailure = IllegalStateException("Simulert oppstartsfeil")
+        val closeFailure = IllegalStateException("Simulert lukkefeil")
+        val producer = mockk<KafkaProducerClient<ByteArray, ByteArray>>()
+        val properties = mockk<KafkaProperties> { every { producer() } returns Properties() }
+        every { producer.close() } throws closeFailure
+
+        withMockedProducerBuilder(producer) {
+            mockkStatic(KafkaProducerRecordProcessorBuilder::class) {
+                every { KafkaProducerRecordProcessorBuilder.builder() } throws startupFailure
+
+                // Act
+                val thrown = shouldThrow<IllegalStateException> {
+                    KafkaConfiguration().kafkaProducerRecordProcessor(
+                        producerRepository = mockk(),
+                        kafkaProperties = properties,
+                        meterRegistry = SimpleMeterRegistry(),
+                        kafkaProducerLeaderElectionClient = { false },
+                        kafkaTopicProperties = mockk(relaxed = true),
+                    )
+                }
+
+                // Assert
+                assertSame(startupFailure, thrown)
+                thrown.suppressed.toList() shouldBe listOf(closeFailure)
                 verify(exactly = 1) { producer.close() }
             }
         }
