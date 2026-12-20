@@ -9,7 +9,6 @@ import no.nav.arrangor.kafka.ARRANGOR_TOPIC
 import no.nav.arrangor.kafka.MetricsKafkaProducerRecordPublisher
 import no.nav.common.job.leader_election.LeaderElectionClient
 import no.nav.common.job.leader_election.ShedLockLeaderElectionClient
-import no.nav.common.kafka.producer.KafkaProducerClient
 import no.nav.common.kafka.producer.feilhandtering.KafkaProducerRecordProcessor
 import no.nav.common.kafka.producer.feilhandtering.publisher.BatchedKafkaProducerRecordPublisher
 import no.nav.common.kafka.producer.feilhandtering.util.KafkaProducerRecordProcessorBuilder
@@ -25,6 +24,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.jdbc.core.JdbcTemplate
+import java.util.Properties
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty("kafka.enabled", havingValue = "true", matchIfMissing = true)
@@ -43,61 +43,61 @@ class KafkaOutboxProcessorConfig {
     @Profile("!test")
     fun kafkaProducerLeaderElectionClient(lockProvider: LockProvider) = ShedLockLeaderElectionClient(lockProvider)
 
-    @Bean(destroyMethod = "close")
+    @Bean("kafkaOutboxProducerProperties")
     @Profile("!test & !local")
-    fun kafkaOutboxProducer(meterRegistry: MeterRegistry): KafkaProducerClient<ByteArray, ByteArray> = KafkaProducerClientBuilder
-        .builder<ByteArray, ByteArray>()
-        .withProperties(KafkaPropertiesPreset.aivenByteProducerProperties("amt-arrangor-ansatt-outbox"))
-        .withMetrics(meterRegistry)
-        .withShutdownHookEnabled(false)
-        .build()
+    fun kafkaOutboxProducerProperties(): Properties = KafkaPropertiesPreset.aivenByteProducerProperties("amt-arrangor-ansatt-outbox")
 
-    @Bean(name = ["kafkaOutboxProducer"], destroyMethod = "close")
+    @Bean("kafkaOutboxProducerProperties")
     @Profile("local")
-    fun localKafkaOutboxProducer(
+    fun localKafkaOutboxProducerProperties(
         @Value($$"${KAFKA_BROKERS}")
         kafkaBrokers: String,
-        meterRegistry: MeterRegistry,
-    ): KafkaProducerClient<ByteArray, ByteArray> {
-        val properties = KafkaPropertiesBuilder
-            .producerBuilder()
-            .withBrokerUrl(kafkaBrokers)
-            .withBaseProperties()
-            .withProducerId("amt-arrangor-ansatt-outbox")
-            .withSerializers(ByteArraySerializer::class.java, ByteArraySerializer::class.java)
-            .build()
-
-        return KafkaProducerClientBuilder
-            .builder<ByteArray, ByteArray>()
-            .withProperties(properties)
-            .withMetrics(meterRegistry)
-            .withShutdownHookEnabled(false)
-            .build()
-    }
+    ): Properties = KafkaPropertiesBuilder
+        .producerBuilder()
+        .withBrokerUrl(kafkaBrokers)
+        .withBaseProperties()
+        .withProducerId("amt-arrangor-ansatt-outbox")
+        .withSerializers(ByteArraySerializer::class.java, ByteArraySerializer::class.java)
+        .build()
 
     @Bean(destroyMethod = "closeAndAwait")
     fun kafkaProducerRecordProcessor(
         producerRepository: PostgresJdbcTemplateProducerRepository,
-        @Qualifier("kafkaOutboxProducer")
-        kafkaOutboxProducer: KafkaProducerClient<ByteArray, ByteArray>,
+        @Qualifier("kafkaOutboxProducerProperties")
+        kafkaOutboxProducerProperties: Properties,
+        meterRegistry: MeterRegistry,
         @Qualifier("kafkaProducerLeaderElectionClient")
         kafkaProducerLeaderElectionClient: LeaderElectionClient,
         metricsService: MetricsService,
-    ): KafkaProducerRecordProcessor = KafkaProducerRecordProcessorBuilder
-        .builder()
-        .withProducerRepository(producerRepository)
-        .withRecordPublisher(
-            MetricsKafkaProducerRecordPublisher(
-                delegate = BatchedKafkaProducerRecordPublisher(kafkaOutboxProducer),
-                metricsService = metricsService,
-            ),
-        ).withLeaderElectionClient(kafkaProducerLeaderElectionClient)
-        .withTopicWhitelist(
-            listOf(
-                ANSATT_TOPIC,
-                ARRANGOR_TOPIC,
-            ),
-        ).withRecordsBatchSize(100)
-        .withShutdownHookEnabled(false)
-        .build()
+    ): KafkaProducerRecordProcessor {
+        val producer = KafkaProducerClientBuilder
+            .builder<ByteArray, ByteArray>()
+            .withProperties(kafkaOutboxProducerProperties)
+            .withMetrics(meterRegistry)
+            .withShutdownHookEnabled(false)
+            .build()
+
+        return try {
+            KafkaProducerRecordProcessorBuilder
+                .builder()
+                .withProducerRepository(producerRepository)
+                .withRecordPublisher(
+                    MetricsKafkaProducerRecordPublisher(
+                        delegate = BatchedKafkaProducerRecordPublisher(producer),
+                        metricsService = metricsService,
+                    ),
+                ).withLeaderElectionClient(kafkaProducerLeaderElectionClient)
+                .withTopicWhitelist(listOf(ANSATT_TOPIC, ARRANGOR_TOPIC))
+                .withRecordsBatchSize(100)
+                .withShutdownHookEnabled(false)
+                .build()
+        } catch (failure: Throwable) {
+            try {
+                producer.close()
+            } catch (closeFailure: Throwable) {
+                failure.addSuppressed(closeFailure)
+            }
+            throw failure
+        }
+    }
 }
